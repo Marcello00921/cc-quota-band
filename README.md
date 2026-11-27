@@ -25,6 +25,25 @@ costs no tokens, no turns and no extra process, because Claude Code pushes the n
 The mod gives the band back when Claude Code shows a survey there, and keeps whatever other mods
 draw in the band below its own line.
 
+## Why
+
+A weekly quota is easy to burn in two days without noticing: the weekly percentage moves slowly,
+and by the time it looks high the rest of the week is already gone. What helps is a daily budget
+you can see while you work, not a number you have to ask for. This band answers one question
+after every turn: *am I spending today faster than the week allows?*
+
+## How it works
+
+- **Pure arithmetic, separate from Claude Code.** `hooks/calc.js` takes plain numbers and returns
+  the line and its level; it imports nothing from Claude Code, so the tests exercise it directly.
+  `hooks/register.js` only wires it to the events.
+- **Day baseline.** The first reading of the day stores the weekly percentage in the mod store.
+  "Today" is the current weekly percentage minus that baseline. The day is your local date, not UTC.
+- **Weekly reset.** If the weekly percentage drops below the stored baseline, the window has reset,
+  and the baseline restarts from the new value instead of showing a negative day.
+- **Shared across sessions.** Every open session reads and writes the same baseline, so two
+  terminals do not each think they are spending from zero.
+
 ## Requirements
 
 Claude Code 2.1.287 or later (mods). Tested on 2.1.292.
