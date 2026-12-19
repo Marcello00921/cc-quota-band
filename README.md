@@ -77,6 +77,7 @@ levels), `/quota`, the yellow band that keeps another mod's output, and stepping
 survey. Negative control: raising the yellow threshold in `calc.js` makes 2 of the 4 tests fail.
 
 Written up in Portuguese for Brazilian developers: [Claude Code field guide (PT-BR)](https://guia.agrodocai.com.br/).
+Related, in Portuguese: [Claude Code usage limits: the session window, the weekly cap and how to read /usage](https://guia.agrodocai.com.br/claude-code-limites-de-uso/).
 
 ## License
 
