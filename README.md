@@ -25,6 +25,9 @@ costs no tokens, no turns and no extra process, because Claude Code pushes the n
 The mod gives the band back when Claude Code shows a survey there, and keeps whatever other mods
 draw in the band below its own line.
 
+Guide: [How to check your Claude Code usage limits](https://marcello00921.github.io/claude-code-usage-limits/)
+(`/usage`, the status line, and a daily pace for the weekly quota).
+
 ## Why
 
 A weekly quota is easy to burn in two days without noticing: the weekly percentage moves slowly,
