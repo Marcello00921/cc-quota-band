@@ -53,6 +53,16 @@ Claude Code 2.1.287 or later (mods). Tested on 2.1.292.
 
 ## Install
 
+As a plugin, inside Claude Code:
+
+```
+/plugin marketplace add Marcello00921/cc-quota-band
+/plugin install cc-quota-band@cc-quota-band
+```
+
+Restart Claude Code. Or install it by hand:
+
+
 Copy this folder to `.claude/mods/cc-quota-band` in your project, or to `~/.claude/mods/` for all
 projects, then restart Claude Code. Check it with:
 
