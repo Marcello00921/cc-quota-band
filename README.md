@@ -28,6 +28,67 @@ draw in the band below its own line.
 Guide: [How to check your Claude Code usage limits](https://marcello00921.github.io/claude-code-usage-limits/)
 (`/usage`, the status line, and a daily pace for the weekly quota).
 
+## Let hooks and scripts read your quota
+
+The mod draws the numbers for you. A hook, a shell script or an agent cannot read them from the
+screen, so `statusline/quota_statusline.py` saves them to a file. It is a status line script
+(Python, standard library only) and does not need mods.
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python /path/to/cc-quota-band/statusline/quota_statusline.py"
+  }
+}
+```
+
+After each reply it prints `5h 24% (resets 06:13) | week 41% (resets Sun 21:20)` and writes
+`rate-limits.json` in `$CLAUDE_CONFIG_DIR` (default `~/.claude`), one file per config folder:
+
+```json
+{"five_hour": {"used_percentage": 23.5, "resets_at": 1797940000, "seen_at": 1797923379},
+ "seven_day": {"used_percentage": 41.2, "resets_at": 1798340000, "seen_at": 1797923379}}
+```
+
+Already have a status line? Pipe the same JSON into `quota_statusline.py --quiet` from your script.
+
+To stop starting subagents once the week is at 85%, add a hook (it reads the file, not stdin):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python /path/to/cc-quota-band/statusline/quota_statusline.py --check --max-week 85 --block-rc 2"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`--check` exits 0 under the limits, 1 at or over one (`--block-rc 2` makes a `PreToolUse` hook
+block and show the reason to Claude) and 3 when it does not know: no file, or a reading older than
+`--max-age` seconds (default 3600) that was under the limit. Code 3 does not block a hook.
+
+Limits of this approach:
+
+- Tested on Windows with the status line input from the docs (unit tests and the commands above).
+  The full loop inside a live interactive session has not been tested yet.
+- Claude Code sends `rate_limits` to the status line on claude.ai subscriptions, after the first
+  reply of a session. Without it the script leaves the file alone.
+- The status line runs in interactive sessions. Headless `claude -p` runs do not refresh the file.
+- The numbers are those of the last reply. An idle session cannot overwrite a higher reading saved
+  in the last 10 minutes.
+- If you switch accounts inside the same config folder, the file can show the previous account
+  for up to 10 minutes. Use one `CLAUDE_CONFIG_DIR` per account.
+
 ## Why
 
 A weekly quota is easy to burn in two days without noticing: the weekly percentage moves slowly,
